@@ -66,3 +66,12 @@ ipcMain.handle('find-local-lyric', async (_e, audioPath) => {
   } catch (err) { /* ignore */ }
   return null;
 });
+
+// 自定义窗口控制（最小化/最大化/关闭）
+ipcMain.handle('win-control', (_e, action) => {
+  const win = BrowserWindow.getAllWindows()[0];
+  if (!win) return;
+  if (action === 'minimize') win.minimize();
+  else if (action === 'maximize') win.isMaximized() ? win.unmaximize() : win.maximize();
+  else if (action === 'close') win.close();
+});
