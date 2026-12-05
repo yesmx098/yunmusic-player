@@ -8,73 +8,137 @@
 </head>
 <body>
 <div id="app">
-  <!-- 左侧导航 -->
+  <!-- ========= 左侧边栏 ========= -->
   <aside class="sidebar">
-    <div class="logo">
-      <div class="logo-icon">♪</div>
-      <span>云音音乐</span>
+    <div class="user-card">
+      <div class="avatar">少</div>
+      <div class="user-meta">
+        <div class="user-name">少侠 <span class="chevron">▾</span></div>
+        <div class="user-badge"><span class="svip">SVIP</span><span class="lvl">8</span></div>
+      </div>
     </div>
-    <nav>
-      <div class="nav-group-title">在线音乐</div>
-      <div class="nav-item active" data-view="recommend">个性推荐</div>
-      <div class="nav-item" data-view="rank">排行榜</div>
-      <div class="nav-group-title">我的音乐</div>
-      <div class="nav-item" data-view="local">本地与下载</div>
-      <div class="nav-item" data-view="like">我喜欢</div>
-      <div class="nav-item" data-view="recent">最近播放</div>
+
+    <div class="quick-btns">
+      <button class="quick-btn active" data-view="recommend" title="首页">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </button>
+      <button class="quick-btn" data-view="rank" title="排行榜">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg>
+      </button>
+    </div>
+
+    <button id="btn-add-pl" class="add-pl" title="新建歌单">＋</button>
+
+    <nav class="side-nav">
+      <div class="nav-item" data-view="like">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>喜欢·<b id="cnt-like">0</b></span>
+      </div>
+      <div class="nav-item" data-view="recent">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg>
+        <span>最近播放·<b id="cnt-recent">0</b></span>
+      </div>
+      <div class="nav-item" data-view="local">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+        <span>本地和下载</span>
+      </div>
+      <div class="nav-item" data-view="listen">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h13v-2H7v2zm0 4h13v-2H7v2zM7 7v2h13V7H7z"/></svg>
+        <span>试听列表·<b id="cnt-listen">0</b></span>
+      </div>
     </nav>
+
+    <div class="pl-tabs">
+      <span class="pl-tab active">自建歌单</span><span class="pl-divider">|</span><span class="pl-tab">收藏歌单</span>
+      <span class="pl-add">＋</span>
+    </div>
+    <div id="pl-list" class="pl-list"></div>
+
     <div class="sidebar-footer">
-      <button id="btn-import" class="import-btn">＋ 添加本地音乐</button>
+      <button class="foot-icon" title="设置"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.6 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.33.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62.94l2.39.96c.23.09.47 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+      <button class="foot-icon" title="皮肤"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1a1.49 1.49 0 0 1 1.1-2.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></button>
+      <button class="foot-icon" title="游戏"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zM11 13H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></button>
     </div>
   </aside>
 
-  <!-- 主内容区 -->
-  <main class="main">
-    <div class="topbar">
+  <!-- ========= 右侧主列 ========= -->
+  <div class="main-col">
+    <header class="topbar">
+      <div class="hist-arrows">
+        <button class="hist-btn" title="后退">‹</button>
+        <button class="hist-btn" title="前进">›</button>
+        <button class="hist-btn" title="刷新" id="btn-refresh">⟳</button>
+      </div>
       <div class="search-box">
-        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
-        <input id="search-input" type="text" placeholder="搜索歌曲、歌手" />
+        <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input id="search-input" type="text" placeholder="搜索音乐" />
       </div>
-      <div class="topbar-right">
-        <span class="app-name">云音音乐</span>
+      <div class="top-logo">
+        <svg viewBox="0 0 24 24" width="26" height="26"><path fill="#1fcf8e" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
       </div>
-    </div>
+      <div class="win-controls">
+        <button class="win-btn" title="设备">⧉</button>
+        <button class="win-btn" id="win-min" title="最小化">─</button>
+        <button class="win-btn" id="win-max" title="最大化">□</button>
+        <button class="win-btn close" id="win-close" title="关闭">✕</button>
+      </div>
+    </header>
 
-    <div class="content">
-      <div id="view-header" class="view-header">
-        <h1 id="view-title">个性推荐</h1>
-        <p id="view-sub">为你精心挑选的音乐</p>
-      </div>
-
-      <!-- 推荐位（个性推荐视图才有） -->
-      <div id="banner" class="banner">
-        <div class="banner-card b1"><div class="banner-tag">每日推荐</div><div class="banner-title">根据你的口味生成</div><div class="banner-sub">每天 6 首新歌等你发现</div></div>
-        <div class="banner-card b2"><div class="banner-tag">新歌首发</div><div class="banner-title">华语新歌速递</div><div class="banner-sub">第一时间听到好音乐</div></div>
-        <div class="banner-card b3"><div class="banner-tag">歌单精选</div><div class="banner-title">安静 · 学习工作 BGM</div><div class="banner-sub">沉浸专注不受打扰</div></div>
-      </div>
-
-      <div class="list-tools">
-        <button id="btn-play-all" class="play-all-btn">▶ 播放全部</button>
-        <span id="song-count" class="song-count"></span>
-      </div>
-
-      <div class="song-table-wrap">
-        <div class="song-table-head">
-          <span class="col idx"></span>
-          <span class="col name">歌曲</span>
-          <span class="col artist">歌手</span>
-          <span class="col album">专辑</span>
-          <span class="col dur">时长</span>
+    <main class="content">
+      <!-- 推荐页 -->
+      <div id="page-recommend" class="page">
+        <div class="page-head">
+          <h2>HI 少侠 <b>今日为你推荐</b></h2>
+          <span class="report-link">查看你的听歌报告 ›</span>
         </div>
-        <div id="song-list" class="song-list"></div>
-        <div id="empty-tip" class="empty-tip" style="display:none">这里什么都没有~ 试试添加本地音乐</div>
-      </div>
-    </div>
-  </main>
+        <div class="banner-row" id="banner-row">
+          <div class="banner-card big" data-play="all">
+            <div class="big-left">
+              <div class="big-title">午喝茶</div>
+              <div class="big-sub">尝试来点轻音乐<br/>乐趣是神仙吧~</div>
+              <button class="big-play">▶</button>
+            </div>
+            <div class="vinyl">♫</div>
+          </div>
+          <div class="banner-item" data-play="all">
+            <div class="banner-img g1"><span class="banner-img-txt">Daily 30</span></div>
+            <div class="banner-cap"><b>晨光漫步·SoundHelix</b><span>每日30首</span></div>
+          </div>
+          <div class="banner-item" data-play="all">
+            <div class="banner-img g2"><span class="banner-img-txt">New Songs</span></div>
+            <div class="banner-cap"><b>城市夜色- SoundHelix</b><span>新歌推荐</span></div>
+          </div>
+          <div class="banner-item" data-play="all">
+            <div class="banner-img g3"><span class="banner-img-txt">♪</span></div>
+            <div class="banner-cap"><b>音乐格子·最懂你的</b><span>你的专属歌单</span></div>
+          </div>
+        </div>
 
-  <!-- 右侧歌词页 -->
+        <div class="section-head">
+          <h3>「少侠」，这是你的音乐盒 <span class="star">⭐</span></h3>
+          <button id="btn-play-all" class="section-play" title="播放全部">▶</button>
+        </div>
+        <div id="song-grid-recommend" class="song-grid"></div>
+      </div>
+
+      <!-- 通用列表页 -->
+      <div id="page-list" class="page" style="display:none">
+        <div class="page-head">
+          <h2 id="list-title">歌单</h2>
+          <span id="list-sub" class="report-link"></span>
+        </div>
+        <div class="list-tools">
+          <button id="btn-play-all2" class="play-all-btn">▶ 播放全部</button>
+        </div>
+        <div id="song-grid-list" class="song-grid"></div>
+        <div id="empty-tip" class="empty-tip" style="display:none">这里什么都没有~ 试试拖入本地音乐</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========= 歌词页 ========= -->
   <aside id="now-playing" class="now-playing">
-    <div class="np-close" id="np-close">⌄</div>
+    <div class="np-close" id="np-close">▾</div>
     <div class="np-info">
       <div id="np-cover" class="np-cover">♪</div>
       <div class="np-meta">
@@ -87,7 +151,7 @@
     </div>
   </aside>
 
-  <!-- 播放列表抽屉 -->
+  <!-- ========= 播放列表抽屉 ========= -->
   <div id="queue-drawer" class="queue-drawer">
     <div class="queue-head">
       <span>当前播放</span>
@@ -97,24 +161,34 @@
     <div id="queue-list" class="queue-list"></div>
   </div>
 
-  <!-- 底部播放条 -->
+  <!-- ========= 底部播放条 ========= -->
   <footer class="player-bar">
-    <div class="pb-left" id="pb-left">
+    <div class="pb-left">
       <div id="pb-cover" class="pb-cover">♪</div>
       <div class="pb-song">
-        <div id="pb-name" class="pb-name">云音音乐</div>
+        <div class="pb-name-row">
+          <span id="pb-name" class="pb-name">云音音乐</span>
+          <span id="pb-vip" class="vip-tag" style="display:none">VIP</span>
+        </div>
         <div id="pb-artist" class="pb-artist">选择一首歌开始播放</div>
       </div>
-      <button id="btn-like" class="icon-btn like-btn" title="我喜欢">♥</button>
+      <div class="pb-actions">
+        <button id="btn-like" class="pb-ico like" title="我喜欢">♥</button>
+        <button class="pb-ico" title="评论">💬</button>
+        <button class="pb-ico" title="更多">⋯</button>
+      </div>
     </div>
 
     <div class="pb-center">
       <div class="pb-buttons">
-        <button id="btn-mode" class="icon-btn" title="播放模式">🔁</button>
-        <button id="btn-prev" class="icon-btn ctrl" title="上一首">⏮</button>
-        <button id="btn-play" class="icon-btn play" title="播放/暂停">▶</button>
-        <button id="btn-next" class="icon-btn ctrl" title="下一首">⏭</button>
-        <button id="btn-queue" class="icon-btn" title="播放列表">☰</button>
+        <button id="btn-mode" class="ctrl-ico" title="播放模式">🔁</button>
+        <button id="btn-prev" class="ctrl-ico big" title="上一首">⏮</button>
+        <button id="btn-play" class="play-btn" title="播放/暂停">▶</button>
+        <button id="btn-next" class="ctrl-ico big" title="下一首">⏭</button>
+        <div class="vol-wrap">
+          <span class="ctrl-ico vol-ico">🔊</span>
+          <input id="volume" class="volume" type="range" min="0" max="100" value="80" />
+        </div>
       </div>
       <div class="pb-progress">
         <span id="time-cur" class="time">00:00</span>
@@ -127,9 +201,10 @@
     </div>
 
     <div class="pb-right">
-      <button id="btn-lyric" class="icon-btn" title="歌词页">词</button>
-      <svg viewBox="0 0 24 24" width="18" height="18" class="vol-icon"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.47 4.47 0 0 0 16.5 12z"/></svg>
-      <input id="volume" class="volume" type="range" min="0" max="100" value="80" />
+      <span class="quality-badge">臻品母带</span>
+      <button class="ctrl-ico fx" title="音效">🜲</button>
+      <button id="btn-lyric" class="lyr-btn" title="歌词页">词</button>
+      <button id="btn-queue" class="ctrl-ico" title="播放列表">☰</button>
     </div>
   </footer>
 </div>
