@@ -1,16 +1,16 @@
-/* ===== 云音音乐 渲染进程逻辑 ===== */
+/* ===== 云音音乐 渲染进程逻辑（仿 QQ 音乐浅色 UI） ===== */
 
 // ---------- 内置歌单 ----------
 const SH = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-";
 const BUILTIN_SONGS = [
   {
     name: "晨光漫步", artist: "SoundHelix", album: "示例专辑 · 电子",
-    src: "music/song1.mp3", remote: SH + "1.mp3",
+    src: "music/song1.mp3", remote: SH + "1.mp3", badge: "独家",
     lyricText: "[00:00.00]云音音乐 · 示例曲目\n[00:12.00]晨光洒在窗台\n[00:24.00]微风轻轻吹过来\n[00:36.00]脚步跟着节拍\n[00:48.00]慢慢走进新的一天\n[01:00.00]这旋律 是清晨的问候\n[01:12.00]每一拍 都是自由的理由\n[01:24.00]晨光漫步 别停下脚步\n[01:36.00]让音乐陪着你走\n[02:00.00]云音音乐 · 享受此刻"
   },
   {
     name: "城市夜色", artist: "SoundHelix", album: "示例专辑 · 电子",
-    src: "music/song2.mp3", remote: SH + "2.mp3",
+    src: "music/song2.mp3", remote: SH + "2.mp3", badge: "VIP",
     lyricText: "[00:00.00]云音音乐 · 示例曲目\n[00:14.00]霓虹点亮了街口\n[00:28.00]夜色温柔地流动\n[00:42.00]车窗外的风景\n[00:56.00]一帧一帧地闪过\n[01:10.00]这旋律 是夜晚的呼吸\n[01:24.00]每一拍 都是心跳的痕迹\n[01:38.00]城市夜色 别急着回家\n[01:52.00]让音乐陪着你飘\n[02:20.00]云音音乐 · 享受此刻"
   },
   {
@@ -20,33 +20,50 @@ const BUILTIN_SONGS = [
   },
   {
     name: "雨后街道", artist: "SoundHelix", album: "示例专辑 · 氛围",
-    src: "music/song4.mp3", remote: SH + "4.mp3",
+    src: "music/song4.mp3", remote: SH + "4.mp3", badge: "VIP",
     lyricText: "[00:00.00]云音音乐 · 示例曲目\n[00:13.00]雨停后的街道\n[00:26.00]倒映着天空的蓝\n[00:39.00]水洼踩出小水花\n[00:52.00]像回到小时候\n[01:05.00]这旋律 是雨后的清爽\n[01:18.00]每一拍 都是潮湿的芬芳\n[01:31.00]雨后街道 慢慢地走吧\n[01:44.00]让音乐陪着你逛\n[02:10.00]云音音乐 · 享受此刻"
   },
   {
     name: "星河入梦", artist: "SoundHelix", album: "示例专辑 · 轻音乐",
-    src: "music/song5.mp3", remote: SH + "5.mp3",
+    src: "music/song5.mp3", remote: SH + "5.mp3", badge: "独家",
     lyricText: "[00:00.00]云音音乐 · 示例曲目\n[00:18.00]关掉房间的灯\n[00:36.00]星河缓缓地降落\n[00:54.00]梦开始了航行\n[01:12.00]穿过银河的角落\n[01:30.00]这旋律 是睡前的心事\n[01:48.00]每一拍 都是温柔的包裹\n[02:06.00]星河入梦 晚安啦\n[02:24.00]让音乐陪着你睡\n[03:00.00]云音音乐 · 晚安"
   },
 ];
 
+// 侧边栏歌单（视觉还原截图里的 2026/2025/Eason Chan/2024）
+const PLAYLISTS = [
+  { id: "p2026", name: "2026", grad: "linear-gradient(135deg,#8bb2f0,#5a7fd0)", songs: [0, 1] },
+  { id: "p2025", name: "2025", grad: "linear-gradient(135deg,#f0b3c8,#cf6a8c)", songs: [2] },
+  { id: "peason", name: "Eason Chan", grad: "linear-gradient(135deg,#2f3443,#565d70)", songs: [3] },
+  { id: "p2024", name: "2024", grad: "linear-gradient(135deg,#f2d193,#d3a04e)", songs: [4] },
+];
+
 // 桌面端(Electron)用内置本地文件；网页版用在线音源
 const IS_DESKTOP = !!window.desktop;
+if (!IS_DESKTOP) document.body.classList.add("web");
 
 let SONGS = [];            // 当前歌库（内置 + 本地）
-let queue = [];            // 播放队列（下标引用 song 对象）
-let qIndex = -1;           // 当前播放位置
+let queue = [];            // 播放队列
+let qIndex = -1;
 let currentSong = null;
 let playMode = "loop";     // loop | one | random
-let liked = new Set();     // 收藏 key: name|artist
-let recent = [];           // 最近播放 key 数组
+let liked = new Set();
+let recent = [];
 let currentView = "recommend";
-let lyrics = [];           // [{t, line}]
+let lyrics = [];
 let isDragging = false;
 
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
 const songKey = (s) => s.name + "|" + s.artist;
+const COVER_GRADS = [
+  "linear-gradient(135deg,#f6a4bc,#c94f72)",
+  "linear-gradient(135deg,#7f9cf5,#4c6fd6)",
+  "linear-gradient(135deg,#55d6be,#2ba58a)",
+  "linear-gradient(135deg,#f2c94c,#d58a34)",
+  "linear-gradient(135deg,#b39cf4,#7050c9)",
+  "linear-gradient(135deg,#f2927f,#c25045)",
+];
 
 // ---------- 持久化 ----------
 try {
@@ -65,6 +82,13 @@ function fmt(sec) {
   if (!isFinite(sec)) return "00:00";
   const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function escapeHtml(t) {
+  return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function coverStyle(song) {
+  const i = song.coverIdx != null ? song.coverIdx : (songKey(song).length % COVER_GRADS.length);
+  return "background:" + COVER_GRADS[i % COVER_GRADS.length];
 }
 
 // ---------- 歌词 ----------
@@ -96,7 +120,7 @@ async function loadLyric(song) {
   if (!lyrics.length) {
     box.innerHTML = '<div class="lyric-line current">纯音乐，请欣赏</div>';
   } else {
-    box.innerHTML = lyrics.map((l) => `<div class="lyric-line">${l.line}</div>`).join("");
+    box.innerHTML = lyrics.map((l) => `<div class="lyric-line">${escapeHtml(l.line)}</div>`).join("");
   }
 }
 function updateLyricPosition(cur) {
@@ -123,6 +147,7 @@ function playSong(song) {
   $("btn-play").textContent = "⏸";
   $("pb-name").textContent = song.name;
   $("pb-artist").textContent = song.artist;
+  $("pb-vip").style.display = song.badge ? "" : "none";
   $("np-name").textContent = song.name;
   $("np-artist").textContent = song.artist + " · " + song.album;
   $("np-cover").classList.add("spin");
@@ -132,8 +157,9 @@ function playSong(song) {
   else { recent = recent.filter((x) => x !== k); recent.unshift(k); }
   persist();
   loadLyric(song);
-  renderList();
+  renderGrids();
   renderQueue();
+  updateCounts();
 }
 function togglePlay() {
   if (!currentSong) { if (queue.length) playSong(queue[0]); return; }
@@ -162,21 +188,42 @@ function setQueueByList(list, startSong) {
 }
 
 // ---------- 视图 ----------
-const VIEW_META = {
-  recommend: { title: "个性推荐", sub: "为你精心挑选的音乐", list: () => SONGS.filter((s) => !s.localPath), banner: true },
-  rank: { title: "排行榜", sub: "热歌飙升榜 · 示例榜单", list: () => SONGS, banner: false },
-  local: { title: "本地与下载", sub: "本地音乐文件", list: () => SONGS.filter((s) => s.localPath), banner: false },
-  like: { title: "我喜欢", sub: "收藏的歌曲", list: () => SONGS.filter((s) => liked.has(songKey(s))), banner: false },
-  recent: { title: "最近播放", sub: "你最近听过的歌", list: () => { const m = new Map(SONGS.map((s) => [songKey(s), s])); return recent.map((k) => m.get(k)).filter(Boolean); }, banner: false },
-};
+function viewList(view) {
+  if (view === "recommend") return SONGS;
+  if (view === "rank") return SONGS.slice().sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+  if (view === "like") return SONGS.filter((s) => liked.has(songKey(s)));
+  if (view === "local") return SONGS.filter((s) => s.localPath || s.browserName);
+  if (view === "listen") return SONGS.filter((s) => !s.localPath && !s.browserName).slice(0, 3);
+  const pl = PLAYLISTS.find((p) => p.id === view);
+  if (pl) return pl.songs.map((i) => SONGS[i]).filter(Boolean);
+  return SONGS;
+}
+function viewMeta(view) {
+  const titles = {
+    recommend: null, rank: "排行榜", like: "我喜欢的音乐", recent: "最近播放",
+    local: "本地和下载", listen: "试听列表",
+  };
+  if (titles[view] !== undefined) return titles[view];
+  const pl = PLAYLISTS.find((p) => p.id === view);
+  return pl ? "歌单 · " + pl.name : "歌单";
+}
+
 function switchView(v) {
   currentView = v;
-  document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.view === v));
-  const meta = VIEW_META[v];
-  $("view-title").textContent = meta.title;
-  $("view-sub").textContent = meta.sub;
-  $("banner").style.display = meta.banner ? "flex" : "none";
-  renderList();
+  document.querySelectorAll(".nav-item, .quick-btn").forEach((n) =>
+    n.classList.toggle("active", n.dataset.view === v)
+  );
+  document.querySelectorAll(".pl-item").forEach((n) =>
+    n.classList.toggle("active", n.dataset.view === v)
+  );
+  const isRecommend = v === "recommend";
+  $("page-recommend").style.display = isRecommend ? "" : "none";
+  $("page-list").style.display = isRecommend ? "none" : "";
+  if (!isRecommend) {
+    $("list-title").textContent = viewMeta(v);
+    $("list-sub").textContent = "";
+  }
+  renderGrids();
 }
 
 function filteredBySearch(list) {
@@ -185,43 +232,60 @@ function filteredBySearch(list) {
   return list.filter((s) => (s.name + s.artist + s.album).toLowerCase().includes(kw));
 }
 
-function renderList() {
-  const meta = VIEW_META[currentView];
-  const list = filteredBySearch(meta.list());
-  const box = $("song-list");
-  $("song-count").textContent = "共 " + list.length + " 首";
-  $("empty-tip").style.display = list.length ? "none" : "block";
-  box.innerHTML = "";
+function renderGrid(gridEl, list) {
+  gridEl.innerHTML = "";
   list.forEach((s, i) => {
-    const row = document.createElement("div");
-    row.className = "song-row" + (currentSong && currentSong === s ? " playing" : "");
-    const playingMark = currentSong === s ? '<span class="playing-anim">▶</span>' : "";
+    const card = document.createElement("div");
+    card.className = "song-card" + (currentSong === s ? " playing" : "");
     const isLiked = liked.has(songKey(s));
-    row.innerHTML =
-      '<span class="col idx">' + (i + 1) + "</span>" +
-      '<span class="col name"><span class="s-name">' + playingMark + escapeHtml(s.name) + "</span></span>" +
-      '<span class="col artist"><span class="s-artist">' + escapeHtml(s.artist) + "</span></span>" +
-      '<span class="col album"><span class="s-album">' + escapeHtml(s.album) + "</span></span>" +
-      '<span class="col dur">' + fmt(s.dur) +
-      '<button class="row-like' + (isLiked ? " liked" : "") + '" title="我喜欢">♥</button></span>';
-    row.querySelector(".row-like").addEventListener("click", (e) => {
+    card.innerHTML =
+      '<div class="card-cover" style="' + coverStyle(s) + '">' + escapeHtml(s.name[0]) +
+      '<button class="cover-play" title="播放">▶</button></div>' +
+      '<div class="card-meta">' +
+        '<div class="card-name"><span class="t">' + escapeHtml(s.name) + "</span>" +
+        (s.badge ? '<span class="badge">' + s.badge + "</span>" : "") + "</div>" +
+        '<div class="card-artist">' + escapeHtml(s.artist) + "</div>" +
+      "</div>" +
+      '<button class="card-like' + (isLiked ? " liked" : "") + '" title="我喜欢">♥</button>';
+    card.querySelector(".card-like").addEventListener("click", (e) => {
       e.stopPropagation();
       const k = songKey(s);
       if (liked.has(k)) liked.delete(k); else liked.add(k);
-      persist();
-      updateLikeBtn();
-      renderList();
+      persist(); updateLikeBtn(); renderGrids(); updateCounts();
     });
-    row.addEventListener("click", (e) => {
-      if (e.target.closest(".row-like")) return;
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".card-like")) return;
       setQueueByList(list, s);
     });
-    box.appendChild(row);
+    gridEl.appendChild(card);
   });
 }
+function renderGrids() {
+  renderGrid($("song-grid-recommend"), filteredBySearch(SONGS));
+  if (currentView !== "recommend") {
+    const list = filteredBySearch(viewList(currentView));
+    renderGrid($("song-grid-list"), list);
+    $("empty-tip").style.display = list.length ? "none" : "block";
+  }
+}
 
-function escapeHtml(t) {
-  return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// ---------- 侧边栏 ----------
+function renderPlList() {
+  const box = $("pl-list");
+  box.innerHTML = "";
+  PLAYLISTS.forEach((p) => {
+    const div = document.createElement("div");
+    div.className = "pl-item" + (currentView === p.id ? " active" : "");
+    div.dataset.view = p.id;
+    div.innerHTML = '<div class="pl-cover" style="background:' + p.grad + '">' + escapeHtml(p.name[0]) + '</div><span class="pl-name">' + escapeHtml(p.name) + "</span>";
+    div.addEventListener("click", () => switchView(p.id));
+    box.appendChild(div);
+  });
+}
+function updateCounts() {
+  $("cnt-like").textContent = SONGS.filter((s) => liked.has(songKey(s))).length;
+  $("cnt-recent").textContent = recent.length;
+  $("cnt-listen").textContent = SONGS.filter((s) => !s.localPath && !s.browserName).length;
 }
 
 // ---------- 播放队列抽屉 ----------
@@ -241,7 +305,7 @@ function renderQueue() {
         queue.splice(i, 1);
         if (i < qIndex) qIndex--;
         else if (i === qIndex) { qIndex = Math.min(qIndex, queue.length - 1); }
-        renderQueue(); renderList();
+        renderQueue(); renderGrids();
         return;
       }
       qIndex = i;
@@ -258,25 +322,7 @@ function updateLikeBtn() {
 }
 
 // ---------- 本地导入 ----------
-async function importLocal() {
-  // 浏览器环境：用隐藏的文件选择器
-  if (!window.desktop) { $("file-input").click(); return; }
-  const files = await window.desktop.chooseAudioFiles();
-  if (!files.length) return;
-  for (const f of files) {
-    if (SONGS.some((s) => s.localPath === f.path)) continue;
-    SONGS.push({
-      name: f.name, artist: "本地音乐", album: "本地文件 (" + f.ext.toUpperCase() + ")",
-      dur: 0, url: f.url, localPath: f.path,
-    });
-  }
-  if (currentView !== "local") switchView("local");
-  renderList();
-}
-
-// ---------- 拖拽导入 ----------
 function addLocalFile(f) {
-  // f: Electron 文件对象(有 path) 或浏览器 File 对象
   const isBrowser = !f.path;
   const p = isBrowser ? null : f.path;
   const url = isBrowser ? URL.createObjectURL(f) : "file:///" + p.replace(/\\/g, "/");
@@ -287,39 +333,64 @@ function addLocalFile(f) {
     dur: 0, url, localPath: p, browserName: isBrowser ? f.name : undefined,
   });
 }
+async function importLocal() {
+  if (!window.desktop) { $("file-input").click(); return; }
+  const files = await window.desktop.chooseAudioFiles();
+  for (const f of files) addLocalFile(f);
+  if (files.length) switchView("local");
+  renderGrids();
+}
+
+// ---------- 拖拽导入 ----------
 function setupDrag() {
   document.addEventListener("dragover", (e) => { e.preventDefault(); });
   document.addEventListener("drop", (e) => {
     e.preventDefault();
+    let added = false;
     for (const f of e.dataTransfer.files) {
       if (!/\.(mp3|flac|m4a|wav|ogg|aac|ape)$/i.test(f.name)) continue;
       addLocalFile(f);
+      added = true;
     }
-    switchView("local"); renderList();
+    if (added) switchView("local");
+    renderGrids();
   });
-  // 浏览器文件选择器
   const input = $("file-input");
   if (input) input.addEventListener("change", () => {
+    let added = false;
     for (const f of input.files) {
       if (!/\.(mp3|flac|m4a|wav|ogg|aac|ape)$/i.test(f.name)) continue;
       addLocalFile(f);
+      added = true;
     }
     input.value = "";
-    switchView("local"); renderList();
+    if (added) switchView("local");
+    renderGrids();
   });
 }
 
 // ---------- 事件绑定 ----------
 function bindEvents() {
-  document.querySelectorAll(".nav-item").forEach((n) =>
+  document.querySelectorAll(".nav-item, .quick-btn").forEach((n) =>
     n.addEventListener("click", () => switchView(n.dataset.view))
   );
-  $("btn-import").addEventListener("click", importLocal);
+  $("btn-add-pl").addEventListener("click", importLocal);
   $("btn-play-all").addEventListener("click", () => {
-    const list = filteredBySearch(VIEW_META[currentView].list());
+    const list = filteredBySearch(SONGS);
     if (list.length) setQueueByList(list, list[0]);
   });
-  $("search-input").addEventListener("input", renderList);
+  $("btn-play-all2").addEventListener("click", () => {
+    const list = filteredBySearch(viewList(currentView));
+    if (list.length) setQueueByList(list, list[0]);
+  });
+  document.querySelectorAll("#banner-row [data-play]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const list = filteredBySearch(SONGS);
+      if (list.length) setQueueByList(list, list[0]);
+    })
+  );
+  $("btn-refresh").addEventListener("click", () => location.reload());
+  $("search-input").addEventListener("input", renderGrids);
   $("btn-play").addEventListener("click", togglePlay);
   $("btn-next").addEventListener("click", () => nextSong(false));
   $("btn-prev").addEventListener("click", prevSong);
@@ -329,7 +400,6 @@ function bindEvents() {
   function refreshModeBtn() {
     $("btn-mode").textContent = MODES[playMode][0];
     $("btn-mode").title = MODES[playMode][1];
-    $("btn-mode").classList.add("active");
   }
   $("btn-mode").addEventListener("click", () => {
     playMode = playMode === "loop" ? "one" : playMode === "one" ? "random" : "loop";
@@ -342,7 +412,7 @@ function bindEvents() {
     if (!currentSong) return;
     const k = songKey(currentSong);
     if (liked.has(k)) liked.delete(k); else liked.add(k);
-    persist(); updateLikeBtn(); renderList();
+    persist(); updateLikeBtn(); renderGrids(); updateCounts();
   });
 
   // 进度条
@@ -353,7 +423,7 @@ function bindEvents() {
       $("time-cur").textContent = fmt(audio.currentTime);
     }
     updateLyricPosition(audio.currentTime);
-    if (currentSong && currentSong.localPath && !currentSong.dur && audio.duration) {
+    if (currentSong && !currentSong.dur && audio.duration) {
       currentSong.dur = audio.duration;
     }
   });
@@ -382,13 +452,22 @@ function bindEvents() {
 
   // 歌词页
   $("btn-lyric").addEventListener("click", () => {
-    $("now-playing").classList.toggle("open");
-    $("pb-left").style.visibility = "hidden";
-    setTimeout(() => { $("pb-left").style.visibility = "visible"; }, 100);
+    const np = $("now-playing");
+    np.classList.toggle("open");
+    $("btn-lyric").classList.toggle("active", np.classList.contains("open"));
   });
-  $("pb-left").addEventListener("dblclick", () => $("now-playing").classList.add("open"));
   $("pb-cover").addEventListener("click", () => $("now-playing").classList.toggle("open"));
-  $("np-close").addEventListener("click", () => $("now-playing").classList.remove("open"));
+  $("np-close").addEventListener("click", () => {
+    $("now-playing").classList.remove("open");
+    $("btn-lyric").classList.remove("active");
+  });
+
+  // 桌面端窗口控制
+  if (IS_DESKTOP && window.desktop.win) {
+    $("win-min").addEventListener("click", () => window.desktop.win("minimize"));
+    $("win-max").addEventListener("click", () => window.desktop.win("maximize"));
+    $("win-close").addEventListener("click", () => window.desktop.win("close"));
+  }
 
   // 键盘
   window.addEventListener("keydown", (e) => {
@@ -402,17 +481,18 @@ function bindEvents() {
 }
 
 // ---------- 初始化 ----------
+const BUILTIN_DUR = {};
 function init() {
-  SONGS = BUILTIN_SONGS.map((s) => ({
+  SONGS = BUILTIN_SONGS.map((s, i) => ({
     ...s,
     url: IS_DESKTOP ? s.src : s.remote,
     dur: BUILTIN_DUR[s.name] || 0,
+    coverIdx: i,
   }));
   bindEvents();
+  renderPlList();
+  updateCounts();
   switchView("recommend");
   renderQueue();
 }
-
-// 内置曲目时长（秒），加载后由 audio 元数据校准不必需
-const BUILTIN_DUR = {};
 init();
