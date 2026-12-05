@@ -21,7 +21,8 @@ body {
   user-select: none;
 }
 button { font-family: inherit; }
-#app { display: flex; height: 100vh; }
+#app { display: flex; flex-direction: column; height: 100vh; }
+.body-row { display: flex; flex: 1; min-height: 0; }
 svg { display: block; }
 
 /* ===== 左侧边栏 ===== */
@@ -271,10 +272,10 @@ body.web .win-controls { display: none; }
 }
 .section-play:hover { transform: scale(1.1); }
 
-/* 歌曲网格 */
+/* 歌曲网格（自适应铺满整行宽度） */
 .song-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   column-gap: 26px;
   row-gap: 16px;
 }
