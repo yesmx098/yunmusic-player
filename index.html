@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>云音音乐</title>
+<link rel="icon" href="icon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <!-- 左侧导航 -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">♪</div>
+      <span>云音音乐</span>
+    </div>
+    <nav>
+      <div class="nav-group-title">在线音乐</div>
+      <div class="nav-item active" data-view="recommend">个性推荐</div>
+      <div class="nav-item" data-view="rank">排行榜</div>
+      <div class="nav-group-title">我的音乐</div>
+      <div class="nav-item" data-view="local">本地与下载</div>
+      <div class="nav-item" data-view="like">我喜欢</div>
+      <div class="nav-item" data-view="recent">最近播放</div>
+    </nav>
+    <div class="sidebar-footer">
+      <button id="btn-import" class="import-btn">＋ 添加本地音乐</button>
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main">
+    <div class="topbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input id="search-input" type="text" placeholder="搜索歌曲、歌手" />
+      </div>
+      <div class="topbar-right">
+        <span class="app-name">云音音乐</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div id="view-header" class="view-header">
+        <h1 id="view-title">个性推荐</h1>
+        <p id="view-sub">为你精心挑选的音乐</p>
+      </div>
+
+      <!-- 推荐位（个性推荐视图才有） -->
+      <div id="banner" class="banner">
+        <div class="banner-card b1"><div class="banner-tag">每日推荐</div><div class="banner-title">根据你的口味生成</div><div class="banner-sub">每天 6 首新歌等你发现</div></div>
+        <div class="banner-card b2"><div class="banner-tag">新歌首发</div><div class="banner-title">华语新歌速递</div><div class="banner-sub">第一时间听到好音乐</div></div>
+        <div class="banner-card b3"><div class="banner-tag">歌单精选</div><div class="banner-title">安静 · 学习工作 BGM</div><div class="banner-sub">沉浸专注不受打扰</div></div>
+      </div>
+
+      <div class="list-tools">
+        <button id="btn-play-all" class="play-all-btn">▶ 播放全部</button>
+        <span id="song-count" class="song-count"></span>
+      </div>
+
+      <div class="song-table-wrap">
+        <div class="song-table-head">
+          <span class="col idx"></span>
+          <span class="col name">歌曲</span>
+          <span class="col artist">歌手</span>
+          <span class="col album">专辑</span>
+          <span class="col dur">时长</span>
+        </div>
+        <div id="song-list" class="song-list"></div>
+        <div id="empty-tip" class="empty-tip" style="display:none">这里什么都没有~ 试试添加本地音乐</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 右侧歌词页 -->
+  <aside id="now-playing" class="now-playing">
+    <div class="np-close" id="np-close">⌄</div>
+    <div class="np-info">
+      <div id="np-cover" class="np-cover">♪</div>
+      <div class="np-meta">
+        <div id="np-name" class="np-name">未播放</div>
+        <div id="np-artist" class="np-artist"></div>
+      </div>
+    </div>
+    <div class="np-lyrics" id="np-lyrics">
+      <div class="lyric-line current">♪</div>
+    </div>
+  </aside>
+
+  <!-- 播放列表抽屉 -->
+  <div id="queue-drawer" class="queue-drawer">
+    <div class="queue-head">
+      <span>当前播放</span>
+      <span id="queue-count" class="queue-count">(0)</span>
+      <button id="queue-clear" class="queue-clear">清空</button>
+    </div>
+    <div id="queue-list" class="queue-list"></div>
+  </div>
+
+  <!-- 底部播放条 -->
+  <footer class="player-bar">
+    <div class="pb-left" id="pb-left">
+      <div id="pb-cover" class="pb-cover">♪</div>
+      <div class="pb-song">
+        <div id="pb-name" class="pb-name">云音音乐</div>
+        <div id="pb-artist" class="pb-artist">选择一首歌开始播放</div>
+      </div>
+      <button id="btn-like" class="icon-btn like-btn" title="我喜欢">♥</button>
+    </div>
+
+    <div class="pb-center">
+      <div class="pb-buttons">
+        <button id="btn-mode" class="icon-btn" title="播放模式">🔁</button>
+        <button id="btn-prev" class="icon-btn ctrl" title="上一首">⏮</button>
+        <button id="btn-play" class="icon-btn play" title="播放/暂停">▶</button>
+        <button id="btn-next" class="icon-btn ctrl" title="下一首">⏭</button>
+        <button id="btn-queue" class="icon-btn" title="播放列表">☰</button>
+      </div>
+      <div class="pb-progress">
+        <span id="time-cur" class="time">00:00</span>
+        <div id="progress-wrap" class="progress-wrap">
+          <div id="progress-buffer" class="progress-buffer"></div>
+          <div id="progress-bar" class="progress-bar"><div class="progress-dot"></div></div>
+        </div>
+        <span id="time-total" class="time">00:00</span>
+      </div>
+    </div>
+
+    <div class="pb-right">
+      <button id="btn-lyric" class="icon-btn" title="歌词页">词</button>
+      <svg viewBox="0 0 24 24" width="18" height="18" class="vol-icon"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.47 4.47 0 0 0 16.5 12z"/></svg>
+      <input id="volume" class="volume" type="range" min="0" max="100" value="80" />
+    </div>
+  </footer>
+</div>
+
+<audio id="audio"></audio>
+<input id="file-input" type="file" accept=".mp3,.flac,.m4a,.wav,.ogg,.aac,.ape" multiple style="display:none" />
+<script src="renderer.js"></script>
+</body>
+</html>

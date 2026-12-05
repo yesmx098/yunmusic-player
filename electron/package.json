@@ -1,0 +1,17 @@
+{
+  "name": "yunmusic",
+  "productName": "YunMusic",
+  "version": "1.0.0",
+  "description": "云音音乐 - 仿 QQ 音乐音乐播放器",
+  "main": "main.js",
+  "author": "WorkBuddy",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-packager . YunMusic --platform=win32 --arch=x64 --out=dist --overwrite --ignore=dist"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-packager": "^17.1.2"
+  }
+}
